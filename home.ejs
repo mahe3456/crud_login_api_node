@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 700px;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #0984e3;
+      color: white;
+    }
+
+    #logoutBtn, .link-btn {
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 10px 5px;
+      transition: background-color 0.3s;
+    }
+
+    #logoutBtn {
+      background-color: #0984e3;
+    }
+
+    #logoutBtn:hover {
+      background-color: #0652dd;
+    }
+
+    .link-btn {
+      background-color: #00b894;
+    }
+
+    .link-btn:hover {
+      background-color: #009970;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🎉 Welcome! You have successfully logged in.</h2>
+
+    <table id="userTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <button class="link-btn" onclick="window.location.href='/delete'">Delete My Account</button>
+    <button id="logoutBtn">Logout</button>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("You are not logged in!");
+      window.location.href = "/login";
+    }
+
+    async function loadUsers() {
+      try {
+        const res = await fetch("/api/users", {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        const users = await res.json();
+        const tbody = document.querySelector("#userTable tbody");
+        tbody.innerHTML = "";
+
+        users.forEach(user => {
+          const row = `
+            <tr>
+              <td>${user.id}</td>
+              <td>${user.name}</td>
+              <td>${user.email}</td>
+            </tr>`;
+          tbody.insertAdjacentHTML("beforeend", row);
+        });
+      } catch (err) {
+        console.error("❌ Error loading users:", err);
+      }
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("token");
+      alert("You have been logged out!");
+      window.location.href = "/login";
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>

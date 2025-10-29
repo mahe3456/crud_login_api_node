@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reset Password</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #74b9ff, #0984e3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .reset-container {
+      background: #fff;
+      padding: 40px 35px;
+      border-radius: 12px;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+      width: 360px;
+      text-align: center;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #0984e3;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #0984e3;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #0652DD;
+    }
+
+    .links {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    a {
+      color: #0984e3;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    #message {
+      color: red;
+      margin-top: 15px;
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="reset-container">
+    <h2>Reset Password</h2>
+
+    <input type="email" id="email" placeholder="Enter your email" />
+    <input type="password" id="newPassword" placeholder="Enter new password" />
+    <button onclick="resetPassword()">Reset Password</button>
+
+    <div class="links">
+      <p>Remembered your password? <a href="/login">Go back to Login</a></p>
+    </div>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    async function resetPassword() {
+      const email = document.getElementById('email').value.trim();
+      const newPassword = document.getElementById('newPassword').value.trim();
+      const msg = document.getElementById('message');
+
+      if (!email || !newPassword) {
+        msg.textContent = "⚠️ Please fill out all fields.";
+        return;
+      }
+
+      try {
+        const res = await fetch("http://localhost:5000/api/reset-password", {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, newPassword })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          msg.style.color = "green";
+          msg.textContent = "✅ Password updated successfully!";
+          setTimeout(() => window.location.href = '/login', 1000);
+        } else {
+          msg.textContent = data.message || "❌ Reset failed!";
+        }
+      } catch (err) {
+        msg.textContent = "❌ Error connecting to server.";
+      }
+    }
+  </script>
+</body>
+</html>

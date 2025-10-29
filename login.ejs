@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #74b9ff, #0984e3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .login-container {
+      background: #fff;
+      padding: 40px 35px;
+      border-radius: 12px;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.25);
+      width: 340px;
+      text-align: center;
+    }
+    h2 { color: #333; margin-bottom: 25px; }
+    input {
+      width: 100%; margin: 10px 0; padding: 12px;
+      border: 1px solid #ccc; border-radius: 6px;
+    }
+    button {
+      width: 100%; padding: 12px;
+      background-color: #0984e3; color: #fff;
+      border: none; border-radius: 6px;
+      cursor: pointer; font-size: 16px;
+      margin-top: 10px;
+    }
+    a { color: #0984e3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    #message {
+      margin-top: 15px;
+      font-size: 14px;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Login</h2>
+
+    <input id="email" type="email" placeholder="Enter your email" required />
+    <input id="password" type="password" placeholder="Enter your password" required />
+    <button id="loginBtn">Login</button>
+
+    <div id="message"></div>
+
+    <div class="links">
+      <a href="/register">New User?</a>
+      <a href="/forgot">Forgot Password?</a>
+    </div>
+  </div>
+
+  <script>
+    const loginBtn = document.getElementById('loginBtn');
+    const msgDiv = document.getElementById('message');
+
+    loginBtn.addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      if (!email || !password) {
+        msgDiv.textContent = '⚠️ Please fill in all fields';
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          msgDiv.style.color = 'green';
+          msgDiv.textContent = 'Login successful! Redirecting...';
+
+         
+          localStorage.setItem('token', data.token);
+
+      
+          setTimeout(() => {
+            window.location.href = '/home';
+          }, 1000);
+        } else {
+          msgDiv.style.color = 'red';
+          msgDiv.textContent = data.message || '❌ Invalid credentials';
+        }
+      } catch (err) {
+        console.error('Login error:', err);
+        msgDiv.style.color = 'red';
+        msgDiv.textContent = '❌ Server error, please try again later';
+      }
+    });
+  </script>
+</body>
+</html>
